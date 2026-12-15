@@ -25,9 +25,9 @@ class PlatformData {
     PlatformInfo(type: PlatformType.youtube, name: 'YouTube', icon: Icons.play_circle_fill_rounded, color: AppColors.youtube),
     PlatformInfo(type: PlatformType.facebook, name: 'Facebook', icon: Icons.facebook_rounded, color: AppColors.facebook),
     PlatformInfo(type: PlatformType.x, name: 'X', icon: Icons.alternate_email_rounded, color: AppColors.x),
-    PlatformInfo(type: PlatformType.whatsapp, name: 'WhatsApp', icon: Icons.chat_rounded, color: AppColors.whatsapp),
+    //PlatformInfo(type: PlatformType.whatsapp, name: 'WhatsApp', icon: Icons.chat_rounded, color: AppColors.whatsapp),
     PlatformInfo(type: PlatformType.linkedin, name: 'LinkedIn', icon: Icons.work_rounded, color: AppColors.linkedin),
     PlatformInfo(type: PlatformType.telegram, name: 'Telegram', icon: Icons.send_rounded, color: AppColors.telegram),
-    PlatformInfo(type: PlatformType.reddit, name: 'Reddit', icon: Icons.forum_rounded, color: AppColors.reddit),
+    //PlatformInfo(type: PlatformType.reddit, name: 'Reddit', icon: Icons.forum_rounded, color: AppColors.reddit),
   ];
 }
