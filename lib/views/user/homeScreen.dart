@@ -43,23 +43,32 @@ class _HomeScreenState extends State<HomeScreen> {
         .toList();
 
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: AppColors.primaryDark,
+        foregroundColor: AppColors.onPrimary,
+        toolbarHeight: 76,
+        titleSpacing: 20,
+        centerTitle: false,
+        title: const Row(children: [
+          AppLogo(size: 44),
+          SizedBox(width: 10),
+          Text('Social Check',
+              style: TextStyle(fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.onPrimary)),
+        ]),
+        actions: [
+          IconButton.filledTonal(
+              tooltip: 'Notifications',
+              onPressed: _soon,
+              icon: const Icon(Icons.notifications_none)),
+          const SizedBox(width: 16),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
           children: [
-            Row(children: [
-              const AppLogo(size: 40),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text('Social\nCheck',
-                    style: TextStyle(
-                        fontSize: 18, height: 1.1, fontWeight: FontWeight.w800)),
-              ),
-              IconButton.filledTonal(
-                  onPressed: _soon,
-                  icon: const Icon(Icons.notifications_none)),
-            ]),
-            const SizedBox(height: 16),
             TextField(
               onChanged: (v) => setState(() => _query = v),
               decoration: const InputDecoration(
