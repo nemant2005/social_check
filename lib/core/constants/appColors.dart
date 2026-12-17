@@ -41,8 +41,7 @@ class AppColors {
   static const Color youtube = Color(0xFFFF0000);
   static const Color facebook = Color(0xFF1877F2);
   static const Color x = Color(0xFF111111);
-  static const Color whatsapp = Color(0xFF25D366);
   static const Color linkedin = Color(0xFF0A66C2);
   static const Color telegram = Color(0xFF229ED9);
-  static const Color reddit = Color(0xFFFF4500);
+  static const Color googleBusiness = Color(0xFF4285F4);
 }

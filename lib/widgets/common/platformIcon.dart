@@ -21,6 +21,7 @@ class PlatformIcon extends StatelessWidget {
       PlatformType.x => FontAwesomeIcons.xTwitter,
       PlatformType.linkedin => FontAwesomeIcons.linkedinIn,
       PlatformType.telegram => FontAwesomeIcons.telegram,
+      PlatformType.googleBusiness => FontAwesomeIcons.google,
       _ => null,
     };
     final tint = color ?? platform.color;
