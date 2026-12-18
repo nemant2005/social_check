@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'youtubeChannelDetailScreen.dart';
 
 String get _apiKey => dotenv.env['YT_KEY'] ?? '';
 final _cache = <String, List<dynamic>>{};
@@ -86,6 +87,11 @@ class _YoutubeScreenState extends State<YoutubeScreen> {
                     final info = items[i]['snippet'];
                     final id = items[i]['id']['channelId'];
                     return ListTile(
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) =>
+                                  YoutubeChannelDetailScreen(channelId: id))),
                       leading: CircleAvatar(
                           backgroundImage:
                               NetworkImage(info['thumbnails']['default']['url'])),
@@ -95,7 +101,7 @@ class _YoutubeScreenState extends State<YoutubeScreen> {
                       trailing: FilledButton(
                         onPressed: () => launchUrl(
                             Uri.https('www.youtube.com', '/channel/$id'),
-                            mode: LaunchMode.externalApplication),
+                            mode: LaunchMode.inAppBrowserView),
                         child: const Text('Subscribe'),
                       ),
                     );

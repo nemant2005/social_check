@@ -29,7 +29,6 @@ class _YoutubeChannelDetailScreenState
       {
         'part': 'snippet,statistics',
         'id': widget.channelId,
-        // Use the same env key name your YouTube search already uses.
         'key': dotenv.env['YT_KEY'] ?? '',
       },
     ));
