@@ -25,8 +25,10 @@ class _ChannelScreenState extends State<ChannelScreen> {
 
   /// The platform's own search page, so no channel list has to be maintained.
   Uri _searchUri(String q) => switch (platform.type) {
+        // Instagram's app has no handler for keyword search links (it falls
+        // back to the home page), so open the profile for the exact username.
         PlatformType.instagram =>
-          Uri.https('www.instagram.com', '/explore/search/keyword/', {'q': q}),
+          Uri.https('www.instagram.com', '/${_instagramUsername(q)}'),
         PlatformType.youtube =>
           Uri.https('www.youtube.com', '/results', {'search_query': q}),
         PlatformType.facebook =>
@@ -42,9 +44,30 @@ class _ChannelScreenState extends State<ChannelScreen> {
           Uri.https('www.google.com', '/search', {'q': 'site:t.me $q'}),
       };
 
+  /// Accepts "@name", "name" or a pasted instagram.com link and returns the
+  /// bare username.
+  String _instagramUsername(String input) {
+    var u = input.trim();
+    u = u.replaceFirst(
+        RegExp(r'^(https?://)?(www\.)?instagram\.com/', caseSensitive: false),
+        '');
+    u = u.split(RegExp(r'[/?#]')).first;
+    return u.replaceFirst(RegExp(r'^@+'), '').trim();
+  }
+
+  static final _instagramHandle = RegExp(r'^[A-Za-z0-9._]{1,30}$');
+
   void _search(BuildContext context) {
     final q = _query.trim();
-    if (q.isNotEmpty) _open(context, _searchUri(q).toString());
+    if (q.isEmpty) return;
+    if (platform.type == PlatformType.instagram &&
+        !_instagramHandle.hasMatch(_instagramUsername(q))) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'Enter username (letters, numbers, . and _), no spaces.')));
+      return;
+    }
+    _open(context, _searchUri(q).toString());
   }
 
   String get _action => switch (platform.type) {
@@ -87,7 +110,9 @@ class _ChannelScreenState extends State<ChannelScreen> {
               onChanged: (v) => _query = v,
               onSubmitted: (_) => _search(context),
               decoration: InputDecoration(
-                hintText: 'Search on ${platform.name}',
+                hintText: platform.type == PlatformType.instagram
+                    ? 'Enter username'
+                    : 'Search on ${platform.name}',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.open_in_new),
@@ -100,7 +125,9 @@ class _ChannelScreenState extends State<ChannelScreen> {
             child: channels.isEmpty
                 ? Center(
                     child: Text(
-                        'Search above to find creators on ${platform.name}.',
+                        platform.type == PlatformType.instagram
+                        ? 'Type a username above to open that Instagram profile.'
+                        : 'Search above to find creators on ${platform.name}.',
                         textAlign: TextAlign.center))
                 : ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -18,6 +18,7 @@ dependencies:
   url_launcher: ^6.3.3
   http: ^1.7.0
   flutter_dotenv: ^6.0.2
+  youtube_player_iframe: ^6.0.2
 
 dev_dependencies:
   flutter_test:
