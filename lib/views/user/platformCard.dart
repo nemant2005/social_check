@@ -26,8 +26,11 @@ class PlatformCard extends StatelessWidget {
             children: [
               PlatformLogo(platform, size: 40),
               const SizedBox(height: 8),
-              Text(platform.name,
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
+Text(platform.name,
+    maxLines: 2,
+    textAlign: TextAlign.center,
+    overflow: TextOverflow.ellipsis,
+    style: const TextStyle(fontWeight: FontWeight.w700)),
               Text(action,
                   style: const TextStyle(
                       color: AppColors.primary, fontWeight: FontWeight.w600)),

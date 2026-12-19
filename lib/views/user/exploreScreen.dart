@@ -5,18 +5,18 @@ import '../../core/constants/platformData.dart';
 import '../../core/enums/platformType.dart';
 import '../../widgets/common/platformIcon.dart';
 import 'channelScreen.dart';
-import 'youtubeScreen.dart';
 
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key});
+  const ExploreScreen({super.key, this.initial});
+  final PlatformType? initial;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-  PlatformInfo _selected = PlatformData.all
-      .firstWhere((p) => p.type == PlatformType.youtube);
+  late PlatformInfo _selected = PlatformData.all.firstWhere(
+      (p) => p.type == (widget.initial ?? PlatformType.youtube));
 
   @override
   Widget build(BuildContext context) {
@@ -65,14 +65,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ],
             ),
           ),
-          Expanded(
-            child: _selected.type == PlatformType.youtube
-                ? const YoutubeScreen(embedded: true)
-                : ChannelScreen(
-                    key: ValueKey(_selected.type),
-                    platform: _selected,
-                    embedded: true),
-          ),
+Expanded(
+  child: ChannelScreen(
+      key: ValueKey(_selected.type),
+      platform: _selected,
+      embedded: true),
+),
         ],
       ),
     );
