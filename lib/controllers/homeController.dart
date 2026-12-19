@@ -1,12 +1,13 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../core/constants/firestorePaths.dart';
 import '../core/constants/platformData.dart';
 import '../core/enums/channelStatus.dart';
 import '../core/enums/platformType.dart';
 import '../models/channelModel.dart';
 import '../services/firestoreService.dart';
+import '../core/utils/creatorLink.dart';
 
 /// MVC "C" for the home screen: fetches Model data (channels) from Firestore,
 /// holds the state, and exposes it to the View.
@@ -69,6 +70,48 @@ class HomeController extends ChangeNotifier {
       },
     );
   }
+
+  /// Returns null on success, or an error message to show in the form.
+Future<String?> addChannel({
+  required PlatformType platform,
+  required String link,
+}) async {
+  final platformName = platforms.firstWhere((p) => p.type == platform).name;
+  final result = CreatorLink.parse(platform, platformName, link);
+  final creator = result.creator;
+  if (creator == null) return result.error;
+
+  final exists = _channels.any((c) =>
+      c.platform == platform &&
+      CreatorLink.normalize(c.url) == CreatorLink.normalize(creator.url));
+  if (exists) return '${creator.name} is already in your $platformName list.';
+
+  try {
+    await _firestore
+        .collection(FirestorePaths.channels)
+        .add(ChannelModel(
+          id: '',
+          name: creator.name,
+          platform: platform,
+          url: creator.url,
+          status: ChannelStatus.active,
+        ).toMap())
+        .timeout(const Duration(seconds: 10));
+  } on TimeoutException {
+    return 'Saving is taking too long. Check your internet connection and '
+        'that Firestore is set up for this project, then try again.';
+  } on FirebaseException catch (e) {
+    debugPrint('addChannel failed: ${e.code} ${e.message}');
+    return e.code == 'permission-denied'
+        ? 'You are not allowed to save yet. Update your Firestore rules to '
+            'allow adding to "channels".'
+        : 'Could not save this creator (${e.code}). Try again.';
+  } catch (e) {
+    debugPrint('addChannel failed: $e');
+    return 'Could not save this creator. Try again.';
+  }
+    return null;
+}
 
   void retry() => _listen();
 

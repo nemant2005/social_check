@@ -8,8 +8,8 @@ import '../../core/enums/platformType.dart';
 import '../../widgets/common/appLogo.dart';
 import 'channelScreen.dart';
 import 'platformCard.dart';
-import 'youtubeScreen.dart';
 import 'exploreScreen.dart';
+import 'addCreatorSheet.dart';
 
 
 class HomeScreen extends StatefulWidget {
@@ -25,15 +25,51 @@ class _HomeScreenState extends State<HomeScreen> {
   void _soon() => ScaffoldMessenger.of(context)
       .showSnackBar(const SnackBar(content: Text('Coming soon')));
 
-  void _explore() => Navigator.push(
-    context, MaterialPageRoute(builder: (_) => const ExploreScreen()));
+  void _explore([PlatformType? platform]) => Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => ExploreScreen(initial: platform)));
 
-  void _open(PlatformInfo p) => Navigator.push(
-      context,
-      MaterialPageRoute(
-          builder: (_) => p.type == PlatformType.youtube
-              ? const YoutubeScreen()
-              : ChannelScreen(platform: p)));
+Future<void> _addCreator() async {
+  final added = await showAddCreatorSheet(
+      context, context.read<HomeController>());
+  if (added == null || !mounted) return;
+
+  final name = PlatformData.all.firstWhere((p) => p.type == added).name;
+  ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Creator added to $name')));
+  _explore(added);
+}
+
+void _open(PlatformInfo p) => Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => ChannelScreen(platform: p)));
+
+Widget _businessCard(String name, IconData icon) => Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: _soon,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: AppColors.surfaceVariant,
+                child: Icon(icon, size: 24, color: AppColors.primary),
+              ),
+              const SizedBox(height: 8),
+              Text(name,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w700, fontSize: 13)),
+            ],
+          ),
+        ),
+      ),
+    );
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: FilledButton.styleFrom(
                             backgroundColor: AppColors.surface,
                             foregroundColor: AppColors.primaryDark),
-                        onPressed: _explore,
+                        onPressed: () => _explore(),
                         child: const Text('Explore Now  →'),
                       ),
                     ],
@@ -109,13 +145,30 @@ class _HomeScreenState extends State<HomeScreen> {
               ]),
             ),
             const SizedBox(height: 20),
+            const Text('Our Top Businesses',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 12),
+            GridView.count(
+              crossAxisCount: 3,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 0.95,
+              children: [
+                _businessCard('ATech Developers', Icons.code_rounded),
+                _businessCard('Future Interior', Icons.chair_rounded),
+                _businessCard('AtechEdu', Icons.school_rounded),
+              ],
+            ),
+            const SizedBox(height: 20),          
             Row(children: [
               const Expanded(
                 child: Text('Our Channels',
                     style:
                         TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               ),
-              TextButton(onPressed: _explore, child: const Text('See All →')),
+              TextButton(onPressed: () => _explore(), child: const Text('See All →')),
             ]),
             if (c.error != null)
               TextButton(
@@ -128,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              childAspectRatio: 0.95,
+              childAspectRatio: 0.85,
               children: [
                 for (final p in platforms)
                   PlatformCard(
@@ -147,13 +200,15 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: 0,
-         onDestinationSelected: (i) {
-    if (i == 1) {
-      _explore();
-    } else if (i != 0) {
-      _soon();
-    }
-  },
+        onDestinationSelected: (i) {
+          if (i == 1) {
+            _explore();
+          } else if (i == 2) {
+            _addCreator();
+          } else if (i != 0) {
+            _soon();
+          }
+        },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_rounded), label: 'Home'),
           NavigationDestination(icon: Icon(Icons.search), label: 'Explore'),
