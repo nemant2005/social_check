@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'controllers/homeController.dart';
 import 'core/theme/appTheme.dart';
 import 'services/firestoreService.dart';
-import 'views/user/homeScreen.dart';
+import 'views/auth/splashScreen.dart';
 
 class SocialCheckApp extends StatelessWidget {
   const SocialCheckApp({super.key});
@@ -23,7 +23,7 @@ class SocialCheckApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         // TODO: swap for SplashScreen / router once auth is built
-        home: const HomeScreen(),
+        home: const SplashScreen(),
       ),
     );
   }

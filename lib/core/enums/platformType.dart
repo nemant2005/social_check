@@ -3,10 +3,9 @@ enum PlatformType {
   youtube,
   facebook,
   x,
-  whatsapp,
   linkedin,
   telegram,
-  reddit;
+  googleBusiness;
 
   /// Parses the value stored in Firestore (`platform` field). Null if unknown.
   static PlatformType? fromName(String? value) {
