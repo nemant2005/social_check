@@ -4,4 +4,5 @@ class FirestorePaths {
 
   static const String channels = 'channels';
   static const String users = 'users';
+  static const String admins = 'admins';
 }

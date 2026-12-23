@@ -8,9 +8,13 @@ import '../../core/enums/platformType.dart';
 import '../../widgets/common/appLogo.dart';
 import 'channelScreen.dart';
 import 'platformCard.dart';
+import 'profileScreen.dart';
 import 'exploreScreen.dart';
 import 'addCreatorSheet.dart';
-
+import '../../controllers/authController.dart';
+import '../auth/adminScreen.dart';
+import 'package:google_nav_bar/google_nav_bar.dart';
+import 'favouritesScreen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,6 +25,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String _query = '';
+  int _navTaps = 0;
 
   void _soon() => ScaffoldMessenger.of(context)
       .showSnackBar(const SnackBar(content: Text('Coming soon')));
@@ -74,31 +79,87 @@ Widget _businessCard(String name, IconData icon) => Card(
   @override
   Widget build(BuildContext context) {
     final c = context.watch<HomeController>();
+    final isAdmin = context.watch<AuthController>().isAdmin;
     final platforms = c.platforms
         .where((p) => p.name.toLowerCase().contains(_query.toLowerCase()))
         .toList();
 
     return Scaffold(
+      drawer: Drawer(
+        child: ListView(
+          children: [
+            const DrawerHeader(
+              decoration: BoxDecoration(color: AppColors.primaryDark),
+              child: Text('Social Check',
+                  style: TextStyle(color: AppColors.onPrimary, fontSize: 22)),
+            ),
+            ListTile(
+              leading: const Icon(Icons.search),
+              title: const Text('Explore'),
+              onTap: () {
+                Navigator.pop(context);
+                _explore();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.person_outline),
+              title: const Text('Profile'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const ProfileScreen()));
+              },
+            ),
+          ],
+        ),
+      ),
       appBar: AppBar(
         backgroundColor: AppColors.primaryDark,
         foregroundColor: AppColors.onPrimary,
         toolbarHeight: 76,
-        titleSpacing: 20,
+        titleSpacing: 0,
         centerTitle: false,
-        title: const Row(children: [
-          AppLogo(size: 44),
-          SizedBox(width: 10),
-          Text('Social Check',
-              style: TextStyle(fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.onPrimary)),
-        ]),
+        title: GestureDetector(
+          onDoubleTap: () {
+            if (isAdmin) return;
+            Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const AdminScreen()));
+          },
+          child: const Row(children: [
+            AppLogo(size: 44),
+            SizedBox(width: 10),
+            Text('Social Check',
+                style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.onPrimary)),
+          ]),
+        ),
         actions: [
           IconButton.filledTonal(
               tooltip: 'Notifications',
               onPressed: _soon,
               icon: const Icon(Icons.notifications_none)),
-          const SizedBox(width: 16),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert),
+            onSelected: (v) {
+              if (v == 'refresh') {
+                c.retry();
+              } else if (v == 'logout') {
+                context.read<AuthController>().signOut();
+              } else {
+                showAboutDialog(
+                    context: context, applicationName: 'Social Check');
+              }
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 'refresh', child: Text('Refresh')),
+              const PopupMenuItem(value: 'about', child: Text('About')),
+              if (isAdmin)
+                const PopupMenuItem(
+                    value: 'logout', child: Text('Admin log out')),
+            ],
+          ),
         ],
       ),
       body: SafeArea(
@@ -198,29 +259,40 @@ Widget _businessCard(String name, IconData icon) => Card(
           ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        onDestinationSelected: (i) {
-          if (i == 1) {
-            _explore();
-          } else if (i == 2) {
-            _addCreator();
-          } else if (i != 0) {
-            _soon();
-          }
-        },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_rounded), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.search), label: 'Explore'),
-          NavigationDestination(
-              icon: Icon(Icons.add_circle,
-                  size: 40, color: AppColors.primary),
-              label: ''),
-          NavigationDestination(
-              icon: Icon(Icons.star_border), label: 'Favourites'),
-          NavigationDestination(
-              icon: Icon(Icons.person_outline), label: 'Profile'),
-        ],
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: GNav(
+            key: ValueKey('$_navTaps-$isAdmin'),
+            selectedIndex: 0,
+            gap: 6,
+            color: AppColors.primaryDark,
+            activeColor: AppColors.onPrimary,
+            tabBackgroundColor: AppColors.primary,
+            padding: const EdgeInsets.all(12),
+            onTabChange: (i) {
+              setState(() => _navTaps++);
+              if (i == 1) {
+                _explore();
+              } else if (isAdmin && i == 2) {
+                _addCreator();
+              } else if (i == (isAdmin ? 4 : 3)) {
+                Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const ProfileScreen()));
+              } else if (i == (isAdmin ? 3 : 2)) {
+                Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const FavouritesScreen()));
+              }
+            },
+            tabs: [
+              const GButton(icon: Icons.home_rounded, text: 'Home'),
+              const GButton(icon: Icons.search, text: 'Explore'),
+              if (isAdmin) const GButton(icon: Icons.add_circle, text: 'Add'),
+              const GButton(icon: Icons.star_border, text: 'Favourites'),
+              const GButton(icon: Icons.person_outline, text: 'Profile'),
+            ],
+          ),
+        ),
       ),
     );
   }
