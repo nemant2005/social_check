@@ -25,7 +25,7 @@ class CreatorLink {
 
   static const Map<PlatformType, List<String>> _hosts = {
     PlatformType.instagram: ['instagram.com', 'instagr.am'],
-    PlatformType.youtube: ['youtube.com'],
+    PlatformType.youtube: ['youtube.com', 'youtu.be'],
     PlatformType.facebook: ['facebook.com', 'fb.com'],
     PlatformType.x: ['x.com', 'twitter.com'],
     PlatformType.linkedin: ['linkedin.com'],
@@ -43,14 +43,20 @@ class CreatorLink {
   static CreatorLinkResult parse(
     PlatformType platform,
     String platformName,
-    String input,
-  ) {
+    String input, {
+    String title = '',
+    bool anyLink = false,
+  }) {
     var text = input.trim();
     if (text.isEmpty) {
       return CreatorLinkResult.fail(
           "Paste the creator's account link or username.");
     }
-    final expanded = _expandUsername(platform, text);
+    final customName = title.trim();
+    if (anyLink && customName.isEmpty) {
+      return CreatorLinkResult.fail('Enter a title for this link.');
+    }
+    final expanded = anyLink ? text : _expandUsername(platform, text);
     if (expanded == null) {
       return CreatorLinkResult.fail(
           '$platformName does not allow that username. '
@@ -77,6 +83,11 @@ class CreatorLink {
           '${allowed.first}.');
     }
 
+        if (anyLink) {
+      return CreatorLinkResult.ok(ParsedCreator(
+          customName, uri.replace(scheme: 'https').toString()));
+    }
+
     final seg = uri.pathSegments.where((s) => s.isNotEmpty).toList();
     final name = _nameFor(platform, host, seg, uri);
     if (name == null) {
@@ -96,7 +107,7 @@ class CreatorLink {
           ? uri.queryParameters
           : null,
     );
-    return CreatorLinkResult.ok(ParsedCreator(name, clean.toString()));
+    return CreatorLinkResult.ok(ParsedCreator(customName.isEmpty ? name : customName, clean.toString()));
   }
 
   static final _igUser = RegExp(r'^[A-Za-z0-9._]{1,30}$');
@@ -169,7 +180,7 @@ class CreatorLink {
         return xh == null ? null : '@$xh';
 
       case PlatformType.youtube:
-        if (seg.isEmpty) return null;
+        if (host == 'youtu.be' || seg.isEmpty) return null;
         if (seg[0].startsWith('@') && seg[0].length > 1) return seg[0];
         if (seg.length > 1 && {'channel', 'c', 'user'}.contains(seg[0])) {
           return seg[1];
