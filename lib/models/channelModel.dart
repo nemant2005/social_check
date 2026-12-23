@@ -11,6 +11,7 @@ class ChannelModel {
   final String url;
   final ChannelStatus status;
   final DateTime? createdAt;
+  final bool isLink;
 
   const ChannelModel({
     required this.id,
@@ -19,6 +20,7 @@ class ChannelModel {
     required this.url,
     required this.status,
     this.createdAt,
+    this.isLink = false,
   });
 
   /// Returns null if the doc has an unknown/missing platform.
@@ -35,6 +37,7 @@ class ChannelModel {
       url: (data['url'] as String?) ?? '',
       status: ChannelStatus.fromName(data['status'] as String?),
       createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
+      isLink: data['isLink'] == true,
     );
   }
 
@@ -42,6 +45,7 @@ class ChannelModel {
         'name': name,
         'platform': platform.name,
         'url': url,
+        'isLink': isLink,        
         'status': status.name,
         'createdAt': createdAt != null
             ? Timestamp.fromDate(createdAt!)

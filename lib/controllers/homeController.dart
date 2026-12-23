@@ -75,15 +75,20 @@ class HomeController extends ChangeNotifier {
 Future<String?> addChannel({
   required PlatformType platform,
   required String link,
+  String title = '',
+  bool anyLink = false,
 }) async {
   final platformName = platforms.firstWhere((p) => p.type == platform).name;
-  final result = CreatorLink.parse(platform, platformName, link);
+  final result = CreatorLink.parse(platform, platformName, link,
+      title: title, anyLink: anyLink);
   final creator = result.creator;
   if (creator == null) return result.error;
 
   final exists = _channels.any((c) =>
       c.platform == platform &&
-      CreatorLink.normalize(c.url) == CreatorLink.normalize(creator.url));
+      (anyLink
+          ? c.url == creator.url
+          : CreatorLink.normalize(c.url) == CreatorLink.normalize(creator.url)));
   if (exists) return '${creator.name} is already in your $platformName list.';
 
   try {
@@ -95,6 +100,7 @@ Future<String?> addChannel({
           platform: platform,
           url: creator.url,
           status: ChannelStatus.active,
+          isLink: anyLink,
         ).toMap())
         .timeout(const Duration(seconds: 10));
   } on TimeoutException {
@@ -112,6 +118,20 @@ Future<String?> addChannel({
   }
     return null;
 }
+
+    Future<String?> removeChannel(String id) async {
+    try {
+      await _firestore
+          .collection(FirestorePaths.channels)
+          .doc(id)
+          .delete()
+          .timeout(const Duration(seconds: 10));
+      return null;
+    } catch (e) {
+      debugPrint('removeChannel failed: $e');
+      return 'Could not remove this item. Try again.';
+    }
+  }
 
   void retry() => _listen();
 

@@ -33,6 +33,8 @@ class AddCreatorSheet extends StatefulWidget {
 
 class _AddCreatorSheetState extends State<AddCreatorSheet> {
   final _link = TextEditingController();
+  final _title = TextEditingController();
+  bool _anyLink = false;
   PlatformType? _platform;
   String? _error;
   bool _saving = false;
@@ -46,6 +48,7 @@ class _AddCreatorSheetState extends State<AddCreatorSheet> {
   @override
   void dispose() {
     _link.dispose();
+    _title.dispose();
     super.dispose();
   }
 
@@ -59,7 +62,12 @@ class _AddCreatorSheetState extends State<AddCreatorSheet> {
       _error = null;
     });
     final error = await widget.controller
-        .addChannel(platform: _platform!, link: _link.text);
+.addChannel(
+      platform: _platform!,
+      link: _link.text,
+      title: _title.text,
+      anyLink: _anyLink,
+    );
     if (!mounted) return;
     if (error != null) {
       setState(() {
@@ -106,6 +114,25 @@ class _AddCreatorSheetState extends State<AddCreatorSheet> {
               ],
             ),
             const SizedBox(height: 16),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('This is a post, video or other link'),
+              value: _anyLink,
+              onChanged: _saving
+                  ? null
+                  : (v) => setState(() {
+                        _anyLink = v;
+                        _error = null;
+                      }),
+            ),
+            TextField(
+              controller: _title,
+              enabled: !_saving,
+              decoration: InputDecoration(
+                  hintText: _anyLink ? 'Title' : 'Display name (optional)'),
+            ),
+            const SizedBox(height: 12),
+
             const Text('Link to their account',
                 style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
@@ -117,7 +144,9 @@ class _AddCreatorSheetState extends State<AddCreatorSheet> {
               autocorrect: false,
               onSubmitted: (_) => _submit(),
               decoration: InputDecoration(
-                hintText: const {
+              hintText: _anyLink
+                ? 'Paste the link'
+                : const {
                   PlatformType.instagram,
                   PlatformType.facebook,
                   PlatformType.linkedin,

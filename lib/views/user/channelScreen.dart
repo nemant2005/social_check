@@ -6,7 +6,9 @@ import '../../controllers/homeController.dart';
 import '../../core/constants/platformData.dart';
 import '../../core/enums/platformType.dart';
 import '../../widgets/common/platformIcon.dart';
-
+import '../../controllers/authController.dart';
+import '../../models/channelModel.dart';
+import '../../controllers/favouritesController.dart';
 
 class ChannelScreen extends StatefulWidget {
   const ChannelScreen(
@@ -93,8 +95,34 @@ class _ChannelScreenState extends State<ChannelScreen> {
     }
   }
 
+  Future<void> _remove(ChannelModel channel) async {
+    final controller = context.read<HomeController>();
+    final messenger = ScaffoldMessenger.of(context);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text('Remove ${channel.name}?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('Remove')),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    final error = await controller.removeChannel(channel.id);
+    if (error != null) {
+      messenger.showSnackBar(SnackBar(content: Text(error)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isAdmin = context.watch<AuthController>().isAdmin;
+    final favourites = context.watch<FavouritesController>();
     final channels = context.watch<HomeController>().channelsFor(platform.type);
 
     return Scaffold(
@@ -140,10 +168,30 @@ class _ChannelScreenState extends State<ChannelScreen> {
                           contentPadding: const EdgeInsets.all(12),
                           leading: PlatformIcon(platform),
                           title: Text(channel.name),
-                          trailing: FilledButton.icon(
-                            onPressed: () => _open(context, channel.url),
-                            icon: const Icon(Icons.add, size: 18),
-                            label: Text(_action),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: Icon(favourites.contains(channel.id)
+                                    ? Icons.star
+                                    : Icons.star_border),
+                                onPressed: () => favourites.toggle(channel.id),
+                              ),
+                              FilledButton(
+                                onPressed: () {
+                                  if (!channel.isLink) {
+                                    favourites.add(channel.id);
+                                  }
+                                  _open(context, channel.url);
+                                },
+                                child: Text(channel.isLink ? 'Open' : _action),
+                              ),
+                              if (isAdmin)
+                                IconButton(
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: () => _remove(channel),
+                                ),
+                            ],
                           ),
                         ),
                       );
