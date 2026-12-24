@@ -138,7 +138,10 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
                     itemBuilder: (context, i) {
                       final channel = matches[i];
                       return Card(
-                        margin: const EdgeInsets.only(bottom: 12),
+                        color: Colors.transparent,
+                        margin: EdgeInsets.zero,
+                        shape: Border(
+                            bottom: BorderSide(color: Theme.of(context).dividerColor)),
                         child: ListTile(
                           contentPadding: const EdgeInsets.all(12),
                           leading: PlatformIcon(platform),

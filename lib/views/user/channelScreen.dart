@@ -170,7 +170,10 @@ class _ChannelScreenState extends State<ChannelScreen> {
                     itemBuilder: (context, i) {
                       final channel = channels[i];
                       return Card(
-                        margin: const EdgeInsets.only(bottom: 12),
+                        color: Colors.transparent,
+                        margin: EdgeInsets.zero,
+                        shape: Border(
+                            bottom: BorderSide(color: Theme.of(context).dividerColor)),
                         child: ListTile(
                           contentPadding: const EdgeInsets.all(12),
                           leading: PlatformIcon(platform),

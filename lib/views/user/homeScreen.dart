@@ -192,14 +192,14 @@ Widget _businessCard(String name, IconData icon) => Card(
                         color: AppColors.onPrimary)),
               ),
         actions: [
-          IconButton.filledTonal(
+          IconButton(
               tooltip: _searching ? 'Close search' : 'Search',
               onPressed: _searching
                   ? _closeSearch
                   : () => setState(() => _searching = true),
               icon: Icon(_searching ? Icons.close : Icons.search)),
           const SizedBox(width: 4),
-          IconButton.filledTonal(
+          IconButton(
               tooltip: 'Notifications',
               onPressed: _soon,
               icon: const Icon(Icons.notifications_none)),
@@ -435,7 +435,9 @@ class _MainShellState extends State<MainShell> {
             tabs: [
               const GButton(icon: Icons.home_rounded, text: 'Home'),
               const GButton(icon: Icons.search, text: 'Explore'),
-              if (isAdmin) const GButton(icon: Icons.add_circle, text: 'Add'),
+              if (isAdmin)
+                const GButton(
+                    icon: Icons.add_circle, text: 'Add', iconSize: 38),
               const GButton(icon: Icons.star_border, text: 'Favourites'),
               const GButton(icon: Icons.person_outline, text: 'Profile'),
             ],
@@ -651,7 +653,10 @@ class _BusinessScreenState extends State<BusinessScreen> {
                   Text('No ${platform.name} account added yet.'),
                 for (final account in accounts)
                   Card(
-                    margin: const EdgeInsets.only(bottom: 12),
+                    color: Colors.transparent,
+                    margin: EdgeInsets.zero,
+                    shape: Border(
+                        bottom: BorderSide(color: Theme.of(context).dividerColor)),
                     child: ListTile(
                       contentPadding: const EdgeInsets.all(12),
                       leading: PlatformIcon(platform),
