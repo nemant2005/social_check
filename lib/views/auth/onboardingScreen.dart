@@ -9,7 +9,7 @@ class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
 
   void _next(BuildContext context) => Navigator.pushReplacement(
-      context, MaterialPageRoute(builder: (_) => const HomeScreen()));
+      context, MaterialPageRoute(builder: (_) => const MainShell()));
 
   @override
   Widget build(BuildContext context) {

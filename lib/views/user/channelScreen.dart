@@ -78,7 +78,13 @@ class _ChannelScreenState extends State<ChannelScreen> {
       _ => 'Follow',
     };
 
-  Future<void> _open(BuildContext context, String url) async {
+  String get _doneAction => switch (platform.type) {
+        PlatformType.youtube => 'Subscribed',
+        PlatformType.telegram => 'Joined',
+        _ => 'Followed',
+      };
+
+  Future<bool> _open(BuildContext context, String url) async {
     final messenger = ScaffoldMessenger.of(context);
     final uri = Uri.tryParse(url.trim());
     var opened = false;
@@ -93,6 +99,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
       messenger.showSnackBar(
           const SnackBar(content: Text('This channel link could not be opened.')));
     }
+    return opened;
   }
 
   Future<void> _remove(ChannelModel channel) async {
@@ -168,6 +175,8 @@ class _ChannelScreenState extends State<ChannelScreen> {
                           contentPadding: const EdgeInsets.all(12),
                           leading: PlatformIcon(platform),
                           title: Text(channel.name),
+                          // Tapping the row only opens it.
+                          onTap: () => _open(context, channel.url),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -178,13 +187,27 @@ class _ChannelScreenState extends State<ChannelScreen> {
                                 onPressed: () => favourites.toggle(channel.id),
                               ),
                               FilledButton(
-                                onPressed: () {
-                                  if (!channel.isLink) {
-                                    favourites.add(channel.id);
-                                  }
-                                  _open(context, channel.url);
+                                style: favourites.isFollowed(channel.id)
+                                    ? FilledButton.styleFrom(
+                                        backgroundColor: Theme.of(context)
+                                            .colorScheme
+                                            .secondary,
+                                        foregroundColor: Theme.of(context)
+                                            .colorScheme
+                                            .onSecondary)
+                                    : null,
+                                onPressed: () async {
+                                  final opened =
+                                      await _open(context, channel.url);
+                                  if (!opened) return;
+                                  await favourites.add(channel.id);
+                                  await favourites.setFollowed(
+                                      channel.id, true);
                                 },
-                                child: Text(channel.isLink ? 'Open' : _action),
+                                child: Text(
+                                    favourites.isFollowed(channel.id)
+                                        ? _doneAction
+                                        : _action),
                               ),
                               if (isAdmin)
                                 IconButton(
