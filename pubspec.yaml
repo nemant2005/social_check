@@ -48,6 +48,7 @@ flutter:
   assets:
     - app.env
     - assets/icons/
+    - assets/images/business/
   fonts:
     - family: Figtree
       fonts:

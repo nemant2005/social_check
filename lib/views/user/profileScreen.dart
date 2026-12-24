@@ -32,8 +32,14 @@ class _ProfileFormState extends State<_ProfileForm> {
     'Name': TextEditingController(),
     'Email': TextEditingController(),
     'Phone': TextEditingController(),
+    'Birthdate': TextEditingController(),
+    'Gender': TextEditingController(),
+    'Address': TextEditingController(),
     'City': TextEditingController(),
+    'State': TextEditingController(),
+    'Pincode': TextEditingController(),
   };
+  static const _genders = ['Male', 'Female', 'Other', 'Prefer not to say'];
   bool _loading = true;
   bool _editing = false;
 
@@ -65,6 +71,12 @@ class _ProfileFormState extends State<_ProfileForm> {
           content: Text('Phone number must be 10 digits.')));
       return;
     }
+    final pincode = _fields['Pincode']!.text.trim();
+    if (pincode.isNotEmpty && pincode.length != 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Pincode must be 6 digits.')));
+      return;
+    }
     final prefs = await SharedPreferences.getInstance();
     for (final e in _fields.entries) {
       await prefs.setString('$_prefix${e.key}', e.value.text.trim());
@@ -74,6 +86,61 @@ class _ProfileFormState extends State<_ProfileForm> {
     setState(() => _editing = false);
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Profile saved')));
+  }
+
+  Future<void> _pickBirthdate() async {
+    final field = _fields['Birthdate']!;
+    // Saved as dd/mm/yyyy.
+    final parts = field.text.split('/').map(int.tryParse).toList();
+    final current = parts.length == 3 && !parts.contains(null)
+        ? DateTime(parts[2]!, parts[1]!, parts[0]!)
+        : DateTime(2000);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current,
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+    );
+    if (picked == null || !mounted) return;
+    String two(int n) => n.toString().padLeft(2, '0');
+    field.text = '${two(picked.day)}/${two(picked.month)}/${picked.year}';
+  }
+
+  InputDecoration _decoration(String label) => InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(_icons[label], color: AppColors.primary),
+        fillColor: _editing ? AppColors.surface : AppColors.surfaceVariant,
+      );
+
+  Widget _field(String label, TextEditingController controller) {
+    if (label == 'Gender') {
+      return DropdownButtonFormField<String>(
+        initialValue:
+            _genders.contains(controller.text) ? controller.text : null,
+        decoration: _decoration(label),
+        items: [
+          for (final g in _genders) DropdownMenuItem(value: g, child: Text(g)),
+        ],
+        onChanged: _editing ? (v) => controller.text = v ?? '' : null,
+      );
+    }
+    final isDate = label == 'Birthdate';
+    final maxDigits = switch (label) { 'Phone' => 10, 'Pincode' => 6, _ => null };
+    return TextField(
+      controller: controller,
+      readOnly: !_editing || isDate,
+      onTap: isDate && _editing ? _pickBirthdate : null,
+      keyboardType: _keyboards[label],
+      minLines: 1,
+      maxLines: label == 'Address' ? 3 : 1,
+      inputFormatters: maxDigits == null
+          ? null
+          : [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(maxDigits),
+            ],
+      decoration: _decoration(label),
+    );
   }
 
   @override
@@ -88,12 +155,19 @@ class _ProfileFormState extends State<_ProfileForm> {
     'Name': Icons.person_outline,
     'Email': Icons.mail_outline,
     'Phone': Icons.phone_outlined,
+    'Birthdate': Icons.cake_outlined,
+    'Gender': Icons.wc_outlined,
+    'Address': Icons.home_outlined,
     'City': Icons.location_city_outlined,
+    'State': Icons.map_outlined,
+    'Pincode': Icons.pin_drop_outlined,
   };
 
   static const _keyboards = {
     'Email': TextInputType.emailAddress,
     'Phone': TextInputType.phone,
+    'Address': TextInputType.streetAddress,
+    'Pincode': TextInputType.number,
   };
 
   Widget _header() {
@@ -164,26 +238,7 @@ class _ProfileFormState extends State<_ProfileForm> {
                               Padding(
                                 padding:
                                     const EdgeInsets.symmetric(vertical: 6),
-                                child: TextField(
-                                  controller: e.value,
-                                  readOnly: !_editing,
-                                  keyboardType: _keyboards[e.key],
-                                  inputFormatters: e.key == 'Phone'
-                                      ? [
-                                          FilteringTextInputFormatter
-                                              .digitsOnly,
-                                          LengthLimitingTextInputFormatter(10),
-                                        ]
-                                      : null,
-                                  decoration: InputDecoration(
-                                    labelText: e.key,
-                                    prefixIcon: Icon(_icons[e.key],
-                                        color: AppColors.primary),
-                                    fillColor: _editing
-                                        ? AppColors.surface
-                                        : AppColors.surfaceVariant,
-                                  ),
-                                ),
+                                child: _field(e.key, e.value),
                               ),
                           ]),
                         ),

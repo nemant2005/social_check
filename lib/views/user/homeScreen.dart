@@ -93,20 +93,31 @@ Widget _drawerTile(
       ),
     );
 
-Widget _businessCard(String name, IconData icon) => Card(
+Widget _businessCard(String name, IconData icon, String logo) => Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => BusinessScreen(name: name))),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          padding: const EdgeInsets.all(8),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: AppColors.surfaceVariant,
-                child: Icon(icon, size: 24, color: AppColors.primary),
+              // Shrinks on phones, stops at 130 px on wide screens.
+              Flexible(
+                child: ConstrainedBox(
+                  constraints:
+                      const BoxConstraints(maxWidth: 130, maxHeight: 130),
+                  child: Image.asset(
+                    'assets/images/business/$logo',
+                    width: 130,
+                    height: 130,
+                    fit: BoxFit.contain,
+                    // Shows the old icon if the logo file is missing.
+                    errorBuilder: (_, __, ___) =>
+                        Icon(icon, size: 40, color: AppColors.primary),
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
               Text(name,
@@ -276,9 +287,11 @@ Widget _businessCard(String name, IconData icon) => Card(
               crossAxisSpacing: 10,
               childAspectRatio: 0.95,
               children: [
-                _businessCard('ATech Developers', Icons.code_rounded),
-                _businessCard('Future Interior', Icons.chair_rounded),
-                _businessCard('Atech IT', Icons.computer_rounded),
+                _businessCard('ATech Developers', Icons.code_rounded,
+                    'atechDevelopers.png'),
+                _businessCard('Future Interior', Icons.chair_rounded,
+                    'futureInterior.png'),
+                _businessCard('Atech IT', Icons.computer_rounded, 'atechIt.png'),
               ],
             ),
             const SizedBox(height: 20),
