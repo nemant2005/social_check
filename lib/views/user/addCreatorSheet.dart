@@ -6,23 +6,40 @@ import '../../core/constants/platformData.dart';
 import '../../core/enums/platformType.dart';
 import '../../widgets/common/platformIcon.dart';
 
-/// Opens the "Add a creator" form. Returns the platform the creator was
+bool _isOpen = false;
+
+/// Opens the "Add a creator" screen. Returns the platform the creator was
 /// added to (so the caller can jump to it in Explore), or null if cancelled.
 Future<PlatformType?> showAddCreatorSheet(
   BuildContext context,
   HomeController controller, {
   PlatformType? initial,
-}) {
-  return showModalBottomSheet<PlatformType>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => AddCreatorSheet(controller: controller, initial: initial),
-  );
+  String? business,
+}) async {
+  // Tapping "Add" again must not stack a second copy of the screen.
+  if (_isOpen) return null;
+  _isOpen = true;
+  try {
+    return await Navigator.push<PlatformType>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            AddCreatorSheet(
+                controller: controller,
+                initial: initial,
+                business: business),
+      ),
+    );
+  } finally {
+    _isOpen = false;
+  }
 }
 
 class AddCreatorSheet extends StatefulWidget {
-  const AddCreatorSheet({super.key, required this.controller, this.initial});
+  const AddCreatorSheet(
+      {super.key, required this.controller, this.initial, this.business});
+
+  final String? business;
 
   final HomeController controller;
   final PlatformType? initial;
@@ -34,8 +51,8 @@ class AddCreatorSheet extends StatefulWidget {
 class _AddCreatorSheetState extends State<AddCreatorSheet> {
   final _link = TextEditingController();
   final _title = TextEditingController();
-  bool _anyLink = false;
   PlatformType? _platform;
+  String? _business;
   String? _error;
   bool _saving = false;
 
@@ -43,6 +60,7 @@ class _AddCreatorSheetState extends State<AddCreatorSheet> {
   void initState() {
     super.initState();
     _platform = widget.initial;
+    _business = widget.business;
   }
 
   @override
@@ -66,7 +84,7 @@ class _AddCreatorSheetState extends State<AddCreatorSheet> {
       platform: _platform!,
       link: _link.text,
       title: _title.text,
-      anyLink: _anyLink,
+      business: _business,
     );
     if (!mounted) return;
     if (error != null) {
@@ -76,23 +94,29 @@ class _AddCreatorSheetState extends State<AddCreatorSheet> {
       });
       return;
     }
+    if (_business != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Account added to $_business')));
+      // No result, so the caller does not jump to Explore.
+      Navigator.pop(context);
+      return;
+    }
     Navigator.pop(context, _platform);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-          20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
+    return Scaffold(
+      appBar: AppBar(
+          title: Text(_business == null
+              ? 'Add a creator'
+              : 'Add to $_business')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Add a creator',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 16),
-            const Text('Which platform is this creator on?',
+            const Text('Which platform is this account on?',
                 style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Wrap(
@@ -114,22 +138,11 @@ class _AddCreatorSheetState extends State<AddCreatorSheet> {
               ],
             ),
             const SizedBox(height: 16),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('This is a post, video or other link'),
-              value: _anyLink,
-              onChanged: _saving
-                  ? null
-                  : (v) => setState(() {
-                        _anyLink = v;
-                        _error = null;
-                      }),
-            ),
             TextField(
               controller: _title,
               enabled: !_saving,
-              decoration: InputDecoration(
-                  hintText: _anyLink ? 'Title' : 'Display name (optional)'),
+              decoration: const InputDecoration(
+                  hintText: 'Display name (optional)'),
             ),
             const SizedBox(height: 12),
 
@@ -144,9 +157,7 @@ class _AddCreatorSheetState extends State<AddCreatorSheet> {
               autocorrect: false,
               onSubmitted: (_) => _submit(),
               decoration: InputDecoration(
-              hintText: _anyLink
-                ? 'Paste the link'
-                : const {
+              hintText: const {
                   PlatformType.instagram,
                   PlatformType.facebook,
                   PlatformType.linkedin,
@@ -176,7 +187,7 @@ class _AddCreatorSheetState extends State<AddCreatorSheet> {
                           height: 20,
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: AppColors.onPrimary))
-                      : const Text('Add creator'),
+                      : Text(_business == null ? 'Add creator' : 'Add account'),
                 ),
               ),
             ]),
