@@ -2,6 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../core/enums/channelStatus.dart';
 import '../core/enums/platformType.dart';
 
+/// The businesses on the home screen. The names must match their cards.
+const businessNames = ['ATech Developers', 'Future Interior', 'Atech IT'];
+
 /// Firestore doc in `channels/{id}`:
 /// { name, platform, url, status, createdAt }
 class ChannelModel {
@@ -13,6 +16,9 @@ class ChannelModel {
   final DateTime? createdAt;
   final bool isLink;
 
+  /// Set for our own business accounts, null for ordinary creators.
+  final String? business;
+
   const ChannelModel({
     required this.id,
     required this.name,
@@ -21,6 +27,7 @@ class ChannelModel {
     required this.status,
     this.createdAt,
     this.isLink = false,
+    this.business,
   });
 
   /// Returns null if the doc has an unknown/missing platform.
@@ -38,11 +45,13 @@ class ChannelModel {
       status: ChannelStatus.fromName(data['status'] as String?),
       createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
       isLink: data['isLink'] == true,
+      business: data['business'] as String?,
     );
   }
 
   Map<String, dynamic> toMap() => {
         'name': name,
+        if (business != null) 'business': business,
         'platform': platform.name,
         'url': url,
         'isLink': isLink,        

@@ -31,11 +31,17 @@ class HomeController extends ChangeNotifier {
   int get activePlatforms =>
       platforms.where((p) => channelCount(p.type) > 0).length;
 
-  int channelCount(PlatformType type) =>
-      _channels.where((c) => c.platform == type).length;
+  int channelCount(PlatformType type) => channelsFor(type).length;
 
-  List<ChannelModel> channelsFor(PlatformType type) =>
-      _channels.where((c) => c.platform == type).toList();
+  /// Creators only. Business accounts are listed by [businessChannels].
+  List<ChannelModel> channelsFor(PlatformType type) => _channels
+      .where((c) => c.platform == type && c.business == null)
+      .toList();
+
+  List<ChannelModel> businessChannels(String business, PlatformType type) =>
+      _channels
+          .where((c) => c.platform == type && c.business == business)
+          .toList();
 
   // Data loading
   Stream<List<ChannelModel>> _watchActiveChannels() {
@@ -77,6 +83,7 @@ Future<String?> addChannel({
   required String link,
   String title = '',
   bool anyLink = false,
+  String? business,
 }) async {
   final platformName = platforms.firstWhere((p) => p.type == platform).name;
   final result = CreatorLink.parse(platform, platformName, link,
@@ -86,6 +93,7 @@ Future<String?> addChannel({
 
   final exists = _channels.any((c) =>
       c.platform == platform &&
+      c.business == business &&
       (anyLink
           ? c.url == creator.url
           : CreatorLink.normalize(c.url) == CreatorLink.normalize(creator.url)));
@@ -101,6 +109,7 @@ Future<String?> addChannel({
           url: creator.url,
           status: ChannelStatus.active,
           isLink: anyLink,
+          business: business,
         ).toMap())
         .timeout(const Duration(seconds: 10));
   } on TimeoutException {
